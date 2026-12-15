@@ -214,6 +214,7 @@ C---------------------------------------------------------------------
           GAMMA = GJWKB * OMEGA
           P     = F
           Q     = ONE
+          GAMMAI = ONE / GAMMA   ! was unset on this branch: G' and Wronskian wrong (2026-12-09)
         ELSE                                     ! find cf2
           XLTURN = .FALSE.
           PK =  ZERO
@@ -340,16 +341,17 @@ C---------------------------------------------------------------------
 C----------------------------------------------------------------------
 C-----COMPUTES JWKB APPROXIMATIONS TO COULOMB FUNCTIONS  FOR XL .GE. 0.
 C-----AS MODIFIED BY BIEDENHARN ET AL. PHYS REV 97 (1955) 542-554
-C-----CALCULATED IN SINGLE, RETURNED IN DOUBLE PRECISION VARIABLES
+C-----CALCULATED IN DOUBLE PRECISION SINCE 2026-12-15. THE ORIGINAL
+C-----SINGLE PRECISION GAVE G = INFINITY, F = 0 FOR 1E38 < G < 1E300
 C-----CALLS DMAX1, SQRT, ALOG, EXP, ATAN2, FLOAT, INT
 C     AUTHOR:    A.R.BARNETT   FEB 1981    LAST UPDATE MARCH 1991
 C----------------------------------------------------------------------
-      REAL    ZERO,HALF,ONE,SIX,TEN,RL35,ALOGE
-      REAL    GH2,XLL1,HLL,HL,SL,RL2,GH,PHI,PHI10
+      DOUBLE PRECISION ZERO,HALF,ONE,SIX,TEN,RL35,ALOGE
+      DOUBLE PRECISION GH2,XLL1,HLL,HL,SL,RL2,GH,PHI,PHI10
       INTEGER IEXP, MAXEXP
       PARAMETER  ( MAXEXP = 300 )
-      DATA  ZERO,HALF,ONE,SIX,TEN  /0.0E0, 0.5E0, 1.0E0, 6.0E0, 1.0E1/
-      DATA DZERO,RL35,ALOGE /0.0D0, 35.0E0, 0.43429 45 E0 /
+      DATA  ZERO,HALF,ONE,SIX,TEN  /0.0D0, 0.5D0, 1.0D0, 6.0D0, 1.0D1/
+      DATA DZERO,RL35,ALOGE /0.0D0, 35.0D0, 0.4342944819032518D0 /
 C----------------------------------------------------------------------
 CHOOSE MAXEXP NEAR MAX EXPONENT RANGE E.G. 1.D300 FOR DOUBLE PRECISION
 C----------------------------------------------------------------------
@@ -361,12 +363,12 @@ C----------------------------------------------------------------------
       SL   = ETA / HL + HL / X
       RL2  = ONE + ETA * ETA / HLL
       GH   = SQRT(GH2 + HLL) / X
-      PHI  = X*GH - HALF*( HL*ALOG((GH + SL)**2 / RL2) - ALOG(GH) )
+      PHI  = X*GH - HALF*( HL*LOG((GH + SL)**2 / RL2) - LOG(GH) )
       IF ( ETA.NE.ZERO ) PHI = PHI - ETA * ATAN2(X*GH,X - ETA)
       PHI10 = -PHI * ALOGE
       IEXP  =  INT(PHI10)
       IF ( IEXP.GT.MAXEXP ) THEN
-           GJWKB = TEN**(PHI10 - FLOAT(IEXP))
+           GJWKB = TEN**(PHI10 - DBLE(IEXP))
       ELSE
            GJWKB = EXP(-PHI)
            IEXP  = 0
